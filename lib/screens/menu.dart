@@ -13,6 +13,11 @@ class MyHomePage extends StatelessWidget {
     ItemHomepage("Lihat Proyek", Icons.folder, const Color(0xFF060201)),
     ItemHomepage("Tambah Proyek", Icons.add_circle, const Color(0xFFE5CCD2)),
     ItemHomepage(
+      "Lihat Social Work",
+      Icons.volunteer_activism,
+      const Color(0xFF060201),
+    ),
+    ItemHomepage(
       "Tambah Social Work",
       Icons.add_circle,
       const Color(0xFFE5CCD2),
