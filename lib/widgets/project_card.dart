@@ -68,6 +68,19 @@ class ItemCard extends StatelessWidget {
             return;
           }
 
+          if (item.name == 'Tambah Social Work') {
+            final allowed = await ensureLoggedIn(context);
+            if (!context.mounted || !allowed) return;
+
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const SocialWorkFormPage(),
+              ),
+            );
+            return;
+          }
+
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
@@ -75,15 +88,6 @@ class ItemCard extends StatelessWidget {
                 content: Text('Kamu telah menekan tombol ${item.name}!'),
               ),
             );
-
-          if (item.name == 'Tambah Social Work') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const SocialWorkFormPage(),
-              ),
-            );
-          }
         },
         child: Container(
           padding: const EdgeInsets.all(8),

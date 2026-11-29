@@ -94,11 +94,14 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Social Work'),
             // Navigasi ke halaman tambah social work
-            onTap: () {
+            onTap: () async {
+              final allowed = await ensureLoggedIn(context);
+              if (!context.mounted || !allowed) return;
+
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const SocialWorkFormPage(),
+                MaterialPageRoute<void>(
+                  builder: (_) => const SocialWorkFormPage(),
                 ),
               );
             },
