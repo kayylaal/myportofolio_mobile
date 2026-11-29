@@ -1,6 +1,7 @@
 # MyPortfolio Mobile
+[![CI](https://github.com/kayylaal/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/kayylaal/myportofolio_mobile/actions/workflows/main.yaml)
 
-Aplikasi portofolio pribadi milik Kayla berbasis Flutter. Halaman utama menampilkan informasi mengenai Kayla dan empat kartu aksi: Lihat Proyek, Tambah Proyek, Tambah Social Work, dan Logout. Setiap kartu memiliki warna, ikon, dan SnackBar.
+Aplikasi portofolio pribadi milik Kayla berbasis Flutter. Halaman utama menampilkan informasi mengenai Kayla dan lima kartu aksi: Lihat Proyek, Tambah Proyek, Lihat Social Work, Tambah Social Work, dan Logout. Setiap kartu memiliki warna, ikon, dan SnackBar.
 
 ## Teknologi
 
@@ -88,3 +89,45 @@ Saya meninjau saran yang diberikan dan memeriksa aplikasi di Chrome dan mengguna
 
 Log chat: https://chatgpt.com/share/6b01c966-62dc-83ec-b96c-9742d2491d45
 
+
+### Assignment 9
+
+#### Progres
+
+- Menyesuaikan model Social Work dengan field serializer Django: `title`, `description`, `photo`, dan `year`.
+- Menambahkan GET publik dan POST terautentikasi untuk `/api/v1/socialworks/`.
+- Membuat layar daftar dan detail Social Work, lalu menghubungkannya ke beranda dan drawer.
+- Menghubungkan form Social Work ke API dengan route guard, penanganan error, dan alur login ulang untuk respons 401.
+- Menambahkan workflow GitHub Actions untuk pemeriksaan Flutter dan build APK. Verifikasi Actions serta artefak APK masih menunggu workflow berjalan di GitHub.
+- `flutter analyze` dan `flutter test` berhasil dijalankan.
+
+#### Setup IA9
+
+Backend Django: [repository myportofolio](https://github.com/kayylaal/myportofolio)
+API Social Work deploy: [https://kayla-kirana-myportofolio.pws.cs.ui.ac.id/api/v1/socialworks/](https://kayla-kirana-myportofolio.pws.cs.ui.ac.id/api/v1/socialworks/)
+
+Untuk menjalankan code generation dan Flutter Web:
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+#### Jawaban reflektif
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` memetakan properti Dart seperti `starCount` ke key JSON `star_count`, sesuai serializer DRF. `@JsonKey(includeToJson: false)` memastikan `id` yang dibuat server dan field read-only seperti data star tidak ikut dikirim saat POST. Ini mencegah request membuat atau mengubah nilai yang seharusnya ditentukan server. Tipe `int?` untuk `year` juga membantu menghindari bug ketika tahun dikirim sebagai teks.
+
+2. Future untuk `FutureBuilder` dibuat di `initState()` agar rebuild widget tidak mengirim request berulang kali. `ApiClient` melempar `ApiException` untuk respons non-2xx agar UI dapat membaca status HTTP, menampilkan error, dan menangani 401 dengan meminta login ulang. Jika API mengembalikan `null`, penyebab kegagalan akan lebih sulit diketahui dan ditangani.
+
+3. `SessionAuthentication` menggunakan session browser dan cookie, sedangkan `TokenAuthentication` mengirim token melalui header HTTP sehingga cocok untuk klien mobile yang tidak berbagi session browser. Backend tetap mengaktifkan keduanya agar autentikasi session pada web Django tetap dapat digunakan, sementara Flutter menggunakan token.
+
+4. Job `build` menggunakan `very_good_workflows` untuk menjalankan pemeriksaan Flutter, termasuk code generation, formatting, static analysis, test, dan coverage. Job `build_apk` berjalan hanya setelah `build` berhasil, membuat APK release, lalu mengunggahnya sebagai artefak `app-release-apk`. File `*.g.dart` di-ignore karena dihasilkan otomatis. CI menjalankan `build_runner` untuk membuatnya sebelum analisis dan build, jadi file generated tidak perlu disimpan di Git.
+
+#### AI Disclosure
+
+Saya menggunakan OpenAI ChatGPT melalui OpenCode untuk memahami checklist IA9, membagi pekerjaan menjadi beberapa tahap, serta membantu membuat dan meninjau model JSON, API client, layar daftar/detail, form Social Work, autentikasi, dan dokumentasi. Saya memberikan konteks berupa kode dan serializer Django, lalu meminta bantuan secara bertahap. Saya memeriksa hasil dengan `dart format`, `flutter analyze`, `flutter test`, dan menjalankan aplikasi bersama backend.
+
+Saran AI tidak selalu sesuai dengan proyek. Saran awal sempat menggunakan field yang tidak ada di serializer. Saya membandingkannya dengan `SocialWorkSerializer` dan menyesuaikan model serta payload ke field yang benar: `title`, `description`, `photo`, dan `year`.
+
+Log chat: https://chatgpt.com/share/6b0ba37a-4c08-83ec-98fc-8d964844d821
